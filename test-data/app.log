@@ -1,0 +1,40 @@
+2026-06-05 10:00:01 INFO Application started successfully
+2026-06-05 10:00:02 INFO Loading configuration
+
+2026-06-05 10:01:10 ERROR Database connection timeout
+2026-06-05 10:01:11 ERROR Database connection timeout
+2026-06-05 10:01:12 ERROR Database connection timeout
+2026-06-05 10:01:13 ERROR Database connection timeout
+2026-06-05 10:01:14 ERROR Database connection timeout
+2026-06-05 10:01:15 ERROR Database connection timeout
+2026-06-05 10:01:16 ERROR Database connection timeout
+
+2026-06-05 10:02:01 WARN Memory usage high
+2026-06-05 10:02:02 WARN Memory usage high
+2026-06-05 10:02:03 WARN Memory usage high
+2026-06-05 10:02:04 WARN Memory usage high
+
+2026-06-05 10:03:01 ERROR NullPointerException at UserService.java:45
+2026-06-05 10:03:02 ERROR NullPointerException at UserService.java:45
+2026-06-05 10:03:03 ERROR NullPointerException at UserService.java:45
+
+2026-06-05 10:04:01 ERROR Payment API returned HTTP 500
+2026-06-05 10:04:02 ERROR Payment API returned HTTP 500
+2026-06-05 10:04:03 ERROR Payment API returned HTTP 500
+2026-06-05 10:04:04 ERROR Payment API returned HTTP 500
+
+2026-06-05 10:05:01 INFO User login successful
+2026-06-05 10:05:02 INFO User login successful
+
+2026-06-05 10:06:01 ERROR Kafka consumer timeout
+2026-06-05 10:06:02 ERROR Kafka consumer timeout
+2026-06-05 10:06:03 ERROR Kafka consumer timeout
+
+2026-06-05 10:07:01 WARN Disk usage exceeded 85%
+2026-06-05 10:07:02 WARN Disk usage exceeded 85%
+
+2026-06-05 10:08:01 ERROR Database connection timeout
+2026-06-05 10:08:02 ERROR Database connection timeout
+2026-06-05 10:08:03 ERROR Database connection timeout
+
+2026-06-05 10:09:01 INFO Application health check passed

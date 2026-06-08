@@ -1,0 +1,352 @@
+# TalktoAnyDoc - Developer Setup Guide
+
+## Overview
+
+TalktoAnyDoc is an AI-powered document question-answering application built using:
+
+* Java 21
+* Spring Boot
+* Spring AI
+* AWS Bedrock
+* PostgreSQL + pgvector
+* React
+* Docker
+
+The application allows users to upload PDF or DOCX documents and ask questions based on the uploaded content.
+
+---
+
+# Project Structure
+
+```text
+talkToAnyDoc
+│
+├── backend
+│
+├── frontend
+```
+
+# Starting PostgreSQL + pgvector
+
+From backend folder CMD:
+
+Run: docker compose up -d
+
+Enable pgvector extension:
+
+CREATE EXTENSION IF NOT EXISTS vector;
+
+# Backend Configuration
+
+Open:
+
+backend/src/main/resources/application.yml
+
+Replace access key and secret with your data.
+
+# Running Backend
+
+Navigate to backend folder:
+
+cd backend
+
+Start backend:
+
+mvn clean spring-boot:run -DskipTests
+
+Backend runs on:
+
+
+http://localhost:8081
+
+# Running Frontend
+
+Navigate to frontend folder:
+
+
+cd frontend
+
+Install dependencies:
+
+
+npm install
+
+
+Run application:
+
+npm run dev
+
+
+Frontend URL:
+
+http://localhost:5174
+
+
+User uploads .log file
+        ↓
+React frontend sends file to Spring Boot
+        ↓
+Backend validates file type and size
+        ↓
+Log content saved in PostgreSQL
+        ↓
+Logs split into chunks
+        ↓
+AWS Bedrock Titan creates embeddings
+        ↓
+Embeddings stored in pgvector
+        ↓
+User asks question
+        ↓
+Question converted into embedding
+        ↓
+pgvector finds relevant log chunks
+        ↓
+Claude generates final answer
+        ↓
+React displays answer to user
+
+
+
+
+Project: LogAnalyzer AI
+Test Case ID	Scenario	Test Steps	Expected Result
+TC-01	Upload valid .log file	Select a valid .log file and click Continue	File uploads successfully and indexing starts
+TC-02	Upload invalid file format	Select .txt, .pdf, or .csv file	Error message: Upload only valid file format
+TC-03	Upload file greater than 100MB	Select .log file greater than 100MB	Error message: File size should not exceed 100 MB
+TC-04	Upload empty file	Select an empty .log file	Error message: File cannot be empty
+TC-05	Upload without selecting file	Click Continue without choosing file	Popup: Please choose a .log file
+TC-06	Log file saved after upload	Upload valid .log file	Log metadata and content saved successfully
+TC-07	Log file split into chunks	Upload valid .log file	Log content is split and stored as chunks
+TC-08	Embeddings generated after upload	Upload valid .log file	Embeddings are generated and stored successfully
+TC-09	Ask question before upload	Enter question before uploading file	Popup/message asks user to upload log file first
+TC-10	Ask empty question	Click Ask AI without entering question	Popup/message asks user to enter a question
+TC-11	Ask valid question	Ask: Why is the application crashing?	AI returns answer based on uploaded log data
+TC-12	Ask top 3 recurring issues	Ask: List top 3 issues	AI returns top 3 issues with count and emojis
+TC-13	Emoji rule validation	Ask top issues where counts are greater than 5, 3, and 2	🔴 for >5, 🟠 for >3, 🟡 for >2
+TC-14	Root cause analysis	Ask: Give me root cause analysis	AI explains likely root cause using log context
+TC-15	Question unrelated to logs	Ask unrelated question	AI should not assume outside uploaded log data
+TC-16	Invalid document ID	Ask question using non-existing document ID	Proper error response returned
+TC-17	Bedrock unavailable	Disable/incorrect AWS credentials and ask question	User-friendly error message returned
+TC-18	Database unavailable	Stop PostgreSQL and upload file	Application returns proper failure response
+TC-19	Upload loading state	Click Continue after selecting file	Button shows Processing... and is disabled
+TC-20	Ask loading state	Click Ask AI	Button shows Analyzing... and is disabled
+TC-21	Upload success popup	Upload valid .log file	Popup shows upload → analyzing → success
+TC-22	AI answer display	Ask valid question	AI answer is displayed in green analysis box
+TC-23	CORS validation	Call backend from React frontend	Request succeeds without CORS error
+TC-24	Docker startup	Run docker compose up --build	PostgreSQL, backend, and frontend start successfully
+TC-25	End-to-end flow	Upload .log, generate embeddings, ask question	Complete flow works successfully
+
+
+User uploads PDF/DOCX file
+        ↓
+React frontend sends file to Spring Boot
+        ↓
+Backend validates file type and size
+        ↓
+PDFBox / Apache POI extracts text
+        ↓
+Document content split into chunks
+        ↓
+AWS Bedrock Titan creates embeddings
+        ↓
+Embeddings stored in PostgreSQL + pgvector
+        ↓
+User asks question
+        ↓
+Question converted into embedding
+        ↓
+pgvector finds relevant document chunks
+        ↓
+Relevant chunks sent as context to Claude 3 Haiku
+        ↓
+AWS Bedrock Claude generates final answer
+        ↓
+React displays answer to user
+
+
+TalktoAnyDoc
+Test Case ID	End-to-End Scenario	Input / Action	Expected Result
+TC-001	User uploads valid PDF and asks a valid question	Upload policy.pdf, ask What are the eligibility criteria?	Document uploads successfully and bot returns answer from uploaded document
+TC-002	User uploads valid DOCX and asks a valid question	Upload policy.docx, ask What is the effective date?	Document uploads successfully and bot returns correct answer
+TC-003	User uploads invalid file format	Upload .jpg, .png, .txt	Upload fails with Upload only valid file format
+TC-004	User uploads file greater than 100MB	Upload file >100MB	Upload fails with File size should not be more than 100MB
+TC-005	User clicks upload without selecting file	No file selected, click Upload	UI shows Please select a PDF or Word document
+TC-006	User uploads unreadable/scanned document	Upload scanned PDF with no text	System shows readable error for no extractable content
+TC-007	User uploads corrupted document	Upload corrupted PDF/DOCX	System handles failure and shows error message
+TC-008	User uploads document successfully	Upload valid PDF/DOCX	Success toast appears and Ask Question section becomes visible
+TC-009	User uploads new document after previous one	Upload Document A, ask question, then upload Document B	Previous question/answer cleared and new document becomes active
+TC-010	User asks question without typing anything	Upload document, click Ask with empty question	Error shown in Ask Question section: Question is required
+TC-011	User asks question for uploaded document	Upload document and ask relevant question	Bot answers based only on uploaded document
+TC-012	User asks unrelated question	Ask question not present in document	Bot responds: I could not find this information in the uploaded document.
+TC-013	User asks question requiring multiple sections	Ask question whose answer spans multiple parts of document	Bot retrieves relevant chunks and returns combined answer
+TC-014	User asks question with invalid document ID	API request with non-existing documentId	Backend returns Document not found
+TC-015	System stores uploaded document	Upload valid document	Document metadata is saved in PostgreSQL
+TC-016	System stores document chunks	Upload valid document	Extracted content is split and chunks are saved
+TC-017	System generates embeddings	Upload valid document	Embeddings are generated using AWS Bedrock Titan
+TC-018	System stores vectors	Upload valid document	Embeddings are saved in PostgreSQL pgvector
+TC-019	System performs similarity search	Ask a question	pgvector returns relevant chunks
+TC-020	AI generates answer using context	Ask valid question	Claude generates answer using retrieved document chunks
+TC-021	AWS Bedrock unavailable	Bedrock service/credentials issue	Application handles error without crashing
+TC-022	Database unavailable	PostgreSQL stopped	Application shows proper backend/server error
+TC-023	Upload in progress	Upload large valid file	Upload button and file input remain disabled during upload
+TC-024	Answer loading state	Ask question	Ask button shows loading state until answer returns
+TC-025	Backend validation failure	Invalid API request	Backend returns 400 Bad Request
+TC-026	Unexpected system error	Runtime exception	Backend returns 500 Internal Server Error
+TC-027	UI displays backend upload error correctly	Upload invalid file	Error appears in Upload section only
+TC-028	UI displays question error correctly	Ask empty question	Error appears in Ask Question section only
+TC-029	API upload success	POST /api/documents/upload with valid file	200 OK with documentId
+TC-030	API question success	POST /api/questions with valid documentId and question	200 OK with answer
+
+
+# TalktoAnyDoc
+
+AI-powered document question answering using Retrieval-Augmented Generation (RAG)
+
+---
+
+# Problem Statement
+
+* Manual document search is time-consuming
+* Users need quick access to information
+* Need intelligent answers based on uploaded documents
+
+---
+
+# Features
+
+* Upload PDF and DOCX files (up to 100 MB)
+* Generate vector embeddings
+* Ask questions using natural language
+* AI-based document understanding
+
+---
+
+# Technology Stack
+
+### Backend
+
+Java 21, Spring Boot, Spring AI
+
+### Frontend
+
+React
+
+### Database
+
+PostgreSQL + pgvector
+
+### AI Models
+
+AWS Bedrock Titan Embedding V2 + Claude 3 Haiku
+
+### Document Processing
+
+Apache PDFBox, Apache POI
+
+---
+
+# Architecture
+
+React UI → Spring Boot APIs
+
+Document content stored in PostgreSQL
+
+Titan generates embeddings
+
+pgvector performs similarity search
+
+Claude generates answers
+
+---
+
+# Application Flow
+
+Upload PDF/DOCX file
+
+Extract document text
+
+Chunk document
+
+Generate embeddings
+
+Store vectors in pgvector
+
+Semantic search
+
+AI response
+
+---
+
+# REST APIs
+
+POST /api/documents/upload
+
+POST /api/questions
+
+GET /health
+
+---
+
+# Sample Questions
+
+What are the eligibility criteria?
+
+What is the effective date?
+
+Summarize the benefits section.
+
+Who is eligible for reimbursement?
+
+---
+
+# Error Handling
+
+Invalid file format
+
+File size exceeds 100 MB
+
+Empty question validation
+
+Document not found
+
+Global exception handling
+
+---
+
+# Docker Deployment
+
+PostgreSQL + pgvector container
+
+Backend container
+
+Frontend container
+
+docker compose up --build
+
+---
+
+# Future Enhancements
+
+Multi-document support
+
+Authentication and authorization
+
+Conversation history
+
+Multi-language support
+
+Cloud deployment
+
+---
+
+# Conclusion
+
+Improves productivity
+
+Reduces manual document search
+
+Provides intelligent AI-driven answers
+
+Demonstrates modern RAG architecture using Spring AI and AWS Bedrock
+

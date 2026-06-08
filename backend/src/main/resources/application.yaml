@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: log-analyzer
+
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  ai:
+    model:
+      embedding: bedrock-titan
+
+    bedrock:
+      aws:
+        access-key: ${AWS_ACCESS_KEY}
+        secret-key: ${AWS_SECRET_KEY}
+        region: ${AWS_REGION}
+
+      converse:
+        chat:
+          enabled: true
+          options:
+            model: anthropic.claude-3-haiku-20240307-v1:0
+
+      titan:
+        embedding:
+          model: amazon.titan-embed-text-v2:0
+          input-type: TEXT
+
+management:
+  endpoints:
+    web:
+      exposure:
+        # Expose the health and info endpoints over the web
+        include: "health,info"
+  endpoint:
+    health:
+      # Show full component details (like DB status) instead of just a simple "UP"
+      show-details: "always"

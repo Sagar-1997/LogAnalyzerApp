@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: log_analyzer_db-postgres
+    environment:
+      POSTGRES_DB: log_analyzer_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - log_analyzer_db_pgdata:/var/lib/postgresql/data
+    networks:
+      - log-analyzer-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d log_analyzer_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: sagar1235/log-analyzer-backend:2.1
+    container_name: log-analyzer-backend
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/log_analyzer_db
+      DB_USERNAME: postgres
+      DB_PASSWORD: postgres
+      #AWS_ACCESS_KEY: user-access-key
+      #AWS_SECRET_KEY: user-secret-key
+      #AWS_REGION: ap-south-1
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - log-analyzer-network
+  frontend:
+    image: sagar1235/log-analyzer-frontend:2.2
+    container_name: log-analyzer-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - log-analyzer-network
+
+volumes:
+  log_analyzer_db_pgdata:
+networks:
+  log-analyzer-network:
+    driver: bridge
